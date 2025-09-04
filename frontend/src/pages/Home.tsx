@@ -35,6 +35,7 @@ import {
   fetchDomainStatsApi,
 } from '../utils/api';
 
+
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -51,27 +52,48 @@ interface DiscordBotStats {
   estimatedUsers: number;
   isV2: boolean;
   lastUpdated: Date;
+  loading?: boolean;
+  dataSource?: string;
 }
 
-const discordBots: DiscordBotStats[] = [
-  {
-    name: 'Auditlogger V2',
-    servers: 275,
-    estimatedUsers: 275 * 500,
-    isV2: true,
-    lastUpdated: new Date(),
-  },
-  {
-    name: 'Auditlogger V1',
-    servers: 6250,
-    estimatedUsers: 6250 * 500,
-    isV2: false,
-    lastUpdated: new Date(),
-  },
-];
+
+import { fetchAuditLoggerV1GuildCount } from '../utils/auditlogger';
 
 const Projects: React.FC = () => {
   const location = useLocation();
+  const [auditLoggerV1Count, setAuditLoggerV1Count] = useState<number | null>(null);
+  const [auditLoggerV1Loading, setAuditLoggerV1Loading] = useState<boolean>(true);
+
+  useEffect(() => {
+    async function fetchCount() {
+      setAuditLoggerV1Loading(true);
+      const count = await fetchAuditLoggerV1GuildCount();
+      setAuditLoggerV1Count(count);
+      setAuditLoggerV1Loading(false);
+    }
+    fetchCount();
+  }, []);
+
+  const discordBots: DiscordBotStats[] = [
+    {
+      name: 'Auditlogger V2',
+      servers: 275,
+      estimatedUsers: 275 * 500,
+      isV2: true,
+      lastUpdated: new Date(),
+    },
+    {
+      name: 'Auditlogger V1',
+      servers: auditLoggerV1Count ?? 0,
+      estimatedUsers: (auditLoggerV1Count ?? 0) * 500,
+      isV2: false,
+      lastUpdated: new Date(),
+      // Custom property for loading state
+      loading: auditLoggerV1Loading,
+      dataSource: 'AuditLogger API',
+    },
+  ];
+
   const [activeTab, setActiveTab] = useState<'minecraft' | 'discord' | 'ai' | 'websites' | 'papers' | 'mods'>(
     location.state?.activeTab || 'papers'
   );
@@ -420,6 +442,6 @@ const Projects: React.FC = () => {
       <About showDiscordModal={showDiscordModal} setShowDiscordModal={setShowDiscordModal} />
     </div>
   );
-};
+}
 
 export default Projects;

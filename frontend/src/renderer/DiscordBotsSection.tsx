@@ -6,6 +6,8 @@ interface DiscordBotStats {
   estimatedUsers: number;
   isV2: boolean;
   lastUpdated: Date;
+  loading?: boolean;
+  dataSource?: string;
 }
 
 interface DiscordBotsSectionProps {
@@ -36,7 +38,14 @@ const DiscordBotsSection: React.FC<DiscordBotsSectionProps> = ({
             }`}
             onClick={() => setSelectedDiscordBot(bot)}
           >
-            <h3 className="font-medium dark:text-white">{bot.name}</h3>
+            <h3 className="font-medium dark:text-white flex items-center gap-2">
+              {bot.name}
+              {bot.dataSource && (
+                <span className="px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-400 bg-white/80 dark:bg-gray-900/80 text-[10px] font-normal text-blue-400 dark:text-blue-300 select-none" style={{letterSpacing: '0.02em'}}>
+                  Source: {bot.dataSource}
+                </span>
+              )}
+            </h3>
             <p className="text-sm text-gray-600 dark:text-gray-400">
               {bot.isV2 ? 'Active' : 'End-of-life'}
             </p>
@@ -56,7 +65,18 @@ const DiscordBotsSection: React.FC<DiscordBotsSectionProps> = ({
             <div className="p-6 bg-purple-50 dark:bg-purple-900/20 rounded-lg transition-colors">
               <h3 className="text-lg font-semibold mb-4 text-purple-800 dark:text-purple-300">Server Statistics</h3>
               <p className="text-purple-600 dark:text-purple-300">
-                Active Servers: <span className="text-xl font-bold">{formatNumber(selectedDiscordBot.servers)}</span>
+                Active Servers: <span className="text-xl font-bold">
+                  {selectedDiscordBot.loading ? (
+                    <span className="animate-pulse text-gray-400">Loading...</span>
+                  ) : (
+                    formatNumber(selectedDiscordBot.servers)
+                  )}
+                </span>
+                {selectedDiscordBot.dataSource && (
+                  <span className="ml-2 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-400 bg-white/80 dark:bg-gray-900/80 text-[10px] font-normal text-blue-400 dark:text-blue-300 select-none" style={{letterSpacing: '0.02em'}}>
+                    Source: {selectedDiscordBot.dataSource}
+                  </span>
+                )}
               </p>
             </div>
             <div className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg transition-colors">
