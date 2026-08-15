@@ -34,6 +34,7 @@ import {
   fetchCloudflareDataApi,
   fetchDomainStatsApi,
 } from '../utils/api';
+import { fetchAuditLoggerV1GuildCount } from '../utils/auditlogger';
 
 
 ChartJS.register(
@@ -56,8 +57,6 @@ interface DiscordBotStats {
   dataSource?: string;
 }
 
-
-import { fetchAuditLoggerV1GuildCount } from '../utils/auditlogger';
 
 const Projects: React.FC = () => {
   const location = useLocation();
