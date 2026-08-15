@@ -156,7 +156,7 @@ const About: React.FC<AboutProps> = ({ showDiscordModal, setShowDiscordModal }) 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 w-full">
             <h3 className="text-2xl font-semibold mb-4 dark:text-white">Hi, I'm Michiel!</h3>
             <p className="text-lg text-gray-700 dark:text-gray-300 mb-4">
-              My name is Michiel, I'm currently 20 years old and an undergraduate student at the University of Amsterdam. Recently, I've been diving into AI research and applications, with a special focus on SLMs (small language models), making AI more accessible and efficient for everyone. I love building things that bridge the gap between research and real-world use, whether that's random plugins that implement cool features, Discord bots to make server administration easier, or new AI models. Curious about what I'm working on? Check out my GitHub or connect with me through any of the links!
+              My name is Michiel, I'm currently 21 years old and an undergraduate student at the University of Amsterdam. Recently, I've been diving into AI research and applications, with a special focus on SLMs (small language models), making AI more accessible and efficient for everyone. I love building things that bridge the gap between research and real-world use, whether that's random plugins that implement cool features, Discord bots to make server administration easier, or new AI models. Curious about what I'm working on? Check out my GitHub or connect with me through any of the links!
             </p>
           </div>
         </div>
