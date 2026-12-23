@@ -3,8 +3,9 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
 import { ProjectStats } from '../types/statistics';
 import { ApiResponse, HuggingFaceModelStats } from '../types/api-responses';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
+import { getPathByTab } from '../seo/routes';
 
 // Register Chart.js components
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -353,7 +354,7 @@ const Hero: React.FC<HeroProps> = ({ name = 'Michiel' }) => {
       const clickedItem = impactData[clickedIndex];
       
       // Navigate to the projects section with the appropriate tab selected
-      navigate('/', { state: { activeTab: clickedItem.tabName } });
+      navigate(getPathByTab(clickedItem.tabName));
       
       // Scroll to the projects section
       setTimeout(() => {
@@ -484,7 +485,11 @@ const Hero: React.FC<HeroProps> = ({ name = 'Michiel' }) => {
             
             {/* Counter display */}
             <div className="text-center">
-              <span className="text-3xl md:text-4xl font-bold text-blue-600 dark:text-blue-400 block">
+              {/* data-total: the prerender script saves this instead of a mid-animation count */}
+              <span
+                data-total={totalImpact > 0 ? totalImpact : undefined}
+                className="text-3xl md:text-4xl font-bold text-blue-600 dark:text-blue-400 block"
+              >
                 {isLoading ? '...' : count.toLocaleString()}
               </span>
               <span className="text-sm md:text-base text-gray-600 dark:text-gray-400 block">
@@ -495,14 +500,16 @@ const Hero: React.FC<HeroProps> = ({ name = 'Michiel' }) => {
             {/* Legend */}
             <div className="mt-4 flex justify-center gap-6 text-sm">
               {impactData.map((item, index) => (
-                <div 
-                  key={item.category} 
+                <Link
+                  key={item.category}
+                  to={getPathByTab(item.tabName)}
                   className={`flex items-center cursor-pointer transition-transform hover:scale-105 ${isLoading ? 'opacity-50' : ''}`}
-                  onClick={() => {
-                    if (!isLoading) {
-                      navigate('/', { state: { activeTab: item.tabName } });
-                      window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+                  onClick={(event) => {
+                    if (isLoading) {
+                      event.preventDefault();
+                      return;
                     }
+                    window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
                   }}
                 >
                   <div 
@@ -512,7 +519,7 @@ const Hero: React.FC<HeroProps> = ({ name = 'Michiel' }) => {
                     }}
                   ></div>
                   <span className="text-gray-700 dark:text-gray-300">{item.category}</span>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

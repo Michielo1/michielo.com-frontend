@@ -2,42 +2,77 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
     <meta
       name="description"
-      content="Michielo portfolio site"
+      content="Portfolio of Michiel Kamphuis (michielo): small language model research, open-source AI models, Minecraft plugins, Discord bots, websites and Steam mods."
     />
+    <link rel="canonical" href="https://michielo.com" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
-
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>Michielo.com</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Michiel Kamphuis" />
+    <meta property="og:title" content="Michiel Kamphuis (michielo): AI research, Minecraft plugins and Discord bots" />
+    <meta
+      property="og:description"
+      content="Portfolio of Michiel Kamphuis (michielo): small language model research, open-source AI models, Minecraft plugins, Discord bots, websites and Steam mods."
+    />
+    <meta property="og:url" content="https://michielo.com" />
+    <meta property="og:image" content="https://michielo.com/logo512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Michiel Kamphuis (michielo): AI research, Minecraft plugins and Discord bots" />
+    <meta
+      name="twitter:description"
+      content="Portfolio of Michiel Kamphuis (michielo): small language model research, open-source AI models, Minecraft plugins, Discord bots, websites and Steam mods."
+    />
+    <meta name="twitter:image" content="https://michielo.com/logo512.png" />
+    <script type="application/ld+json" id="site-jsonld">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "name": "Michiel Kamphuis",
+            "alternateName": "michielo",
+            "url": "https://michielo.com",
+            "affiliation": {
+              "@type": "Organization",
+              "name": "University of Amsterdam"
+            },
+            "sameAs": [
+              "https://www.linkedin.com/in/michiel-kamphuis/",
+              "https://scholar.google.com/citations?user=IrqYqNQAAAAJ&hl=en",
+              "https://www.semanticscholar.org/author/Michiel-Kamphuis/2319602504",
+              "https://dblp.org/pid/386/7447.html",
+              "https://www.spigotmc.org/resources/authors/michielo.831116/",
+              "https://huggingface.co/michielo",
+              "https://github.com/michielo1"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "name": "Michiel Kamphuis",
+            "url": "https://michielo.com"
+          }
+        ]
+      }
+    </script>
+    <title>Michiel Kamphuis (michielo): AI research, Minecraft plugins and Discord bots</title>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
-
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
-
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
   </body>
 </html>
