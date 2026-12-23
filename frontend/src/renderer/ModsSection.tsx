@@ -17,7 +17,7 @@ const ModsSection: React.FC<ModsSectionProps> = ({
   loadingMods,
   formatNumber,
 }) => (
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+  <div data-prerender-ready={sortedSteamMods.length > 0 || undefined} className="grid grid-cols-1 md:grid-cols-3 gap-8">
     {/* Steam Workshop Mods List */}
     <div className="col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow p-6 transition-colors">
       <h2 className="text-2xl font-semibold mb-4 dark:text-white">Steam Workshop Mods</h2>

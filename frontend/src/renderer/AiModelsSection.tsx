@@ -19,7 +19,7 @@ const AiModelsSection: React.FC<AiModelsSectionProps> = ({
   formatNumber,
   getAuthorFromPath,
 }) => (
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+  <div data-prerender-ready={sortedAiModels.length > 0 || undefined} className="grid grid-cols-1 md:grid-cols-3 gap-8">
     {/* AI Models List */}
     <div className="col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow p-6 transition-colors">
       <h2 className="text-2xl font-semibold mb-4 dark:text-white">AI Models</h2>

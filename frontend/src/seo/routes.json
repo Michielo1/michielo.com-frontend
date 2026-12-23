@@ -1,0 +1,44 @@
+[
+  {
+    "path": "/",
+    "tab": "papers",
+    "title": "Michiel Kamphuis (michielo): AI research, Minecraft plugins and Discord bots",
+    "description": "Portfolio of Michiel Kamphuis (michielo): small language model research, open-source AI models, Minecraft plugins, Discord bots, websites and Steam mods."
+  },
+  {
+    "path": "/papers",
+    "tab": "papers",
+    "title": "Papers and research · Michiel Kamphuis",
+    "description": "Research by Michiel Kamphuis on small language models, including Tiny-Toxic-Detector and the EasyMath benchmark."
+  },
+  {
+    "path": "/minecraft-plugins",
+    "tab": "minecraft",
+    "title": "Minecraft plugins · Michiel Kamphuis",
+    "description": "Minecraft (Spigot) plugins by michielo, with live download and server statistics."
+  },
+  {
+    "path": "/discord-bots",
+    "tab": "discord",
+    "title": "Discord bots · Michiel Kamphuis",
+    "description": "Auditlogger and other Discord bots by michielo, with server and user counts."
+  },
+  {
+    "path": "/ai-models",
+    "tab": "ai",
+    "title": "AI models · Michiel Kamphuis",
+    "description": "Open-source AI models by Michiel Kamphuis on Hugging Face, with download statistics."
+  },
+  {
+    "path": "/websites",
+    "tab": "websites",
+    "title": "Websites · Michiel Kamphuis",
+    "description": "Websites built and run by michielo, with traffic statistics."
+  },
+  {
+    "path": "/mods",
+    "tab": "mods",
+    "title": "Steam Workshop mods · Michiel Kamphuis",
+    "description": "Steam Workshop mods by michielo, with subscriber and view statistics."
+  }
+]

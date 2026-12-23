@@ -12,7 +12,7 @@ const PapersSection: React.FC<PapersSectionProps> = ({
   selectedPaper,
   setSelectedPaper,
 }) => (
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+  <div data-prerender-ready className="grid grid-cols-1 md:grid-cols-3 gap-8">
     {/* Papers List */}
     <div className="col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow p-6 transition-colors">
       <h2 className="text-2xl font-semibold mb-4 dark:text-white">Papers</h2>

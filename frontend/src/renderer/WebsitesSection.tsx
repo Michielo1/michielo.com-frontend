@@ -29,7 +29,7 @@ const WebsitesSection: React.FC<WebsitesSectionProps> = ({
   getTrafficChartData,
   chartOptions,
 }) => (
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+  <div data-prerender-ready={sortedCloudflareDomains.length > 0 || undefined} className="grid grid-cols-1 md:grid-cols-3 gap-8">
     {/* Websites List */}
     <div className="col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow p-6 transition-colors">
       <h2 className="text-2xl font-semibold mb-4 dark:text-white">Websites</h2>

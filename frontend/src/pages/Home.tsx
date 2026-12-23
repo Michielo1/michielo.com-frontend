@@ -6,7 +6,10 @@ import ModsSection from '../renderer/ModsSection';
 import DiscordBotsSection from '../renderer/DiscordBotsSection';
 import { getCache, setCache } from '../utils/cache';
 import Hero from '../components/Hero';
-import { useLocation } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { getPathByTab, getRouteByPath, TabKey } from '../seo/routes';
+import { useSeo } from '../seo/useSeo';
+import NotFound from './NotFound';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -57,9 +60,15 @@ interface DiscordBotStats {
   dataSource?: string;
 }
 
+// Background list fetches must not put the whole page into the global
+// error state (and so must not blank prerendered pages when the API is
+// down at build time). Detail fetches triggered by the user keep setError.
+const ignoreBackgroundError = (message: string) => console.error(message);
 
 const Projects: React.FC = () => {
-  const location = useLocation();
+  const { section } = useParams<{ section?: string }>();
+  const route = section === undefined ? getRouteByPath('/') : getRouteByPath(`/${section}`);
+  const activeTab: TabKey = route?.tab ?? 'papers';
   const [auditLoggerV1Count, setAuditLoggerV1Count] = useState<number | null>(null);
   const [auditLoggerV1Loading, setAuditLoggerV1Loading] = useState<boolean>(true);
 
@@ -93,9 +102,6 @@ const Projects: React.FC = () => {
     },
   ];
 
-  const [activeTab, setActiveTab] = useState<'minecraft' | 'discord' | 'ai' | 'websites' | 'papers' | 'mods'>(
-    location.state?.activeTab || 'papers'
-  );
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<ProjectStats | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
@@ -147,8 +153,39 @@ const Projects: React.FC = () => {
     },
   ];
 
+  const papersJsonLd =
+    route && (route.path === '/' || route.path === '/papers')
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          itemListElement: papers.map((paper, index) => {
+            const item: Record<string, unknown> = {
+              '@type': 'ScholarlyArticle',
+              headline: paper.title,
+              author: paper.authors.map((name) => ({ '@type': 'Person', name })),
+              url: paper.url,
+              abstract: paper.abstract,
+            };
+            // The AssistantsLab report uses new Date() as lastUpdated, so it
+            // has no stable publication date to publish.
+            if (!paper.url.includes('assistantslab.com')) {
+              item.datePublished = paper.lastUpdated.toISOString().slice(0, 10);
+            }
+            return { '@type': 'ListItem', position: index + 1, item };
+          }),
+        }
+      : undefined;
+
+  useSeo({
+    title: route?.title ?? 'Page not found · Michiel Kamphuis',
+    description: route?.description ?? 'This page does not exist.',
+    path: route?.path ?? `/${section ?? ''}`,
+    jsonLd: papersJsonLd,
+    noindex: !route,
+  });
+
   const fetchSteamMods = useCallback(() =>
-    fetchSteamModsApi(getCache, setCache, selectedMod, setSteamMods, setSelectedMod, setLoadingMods, setError),
+    fetchSteamModsApi(getCache, setCache, selectedMod, setSteamMods, setSelectedMod, setLoadingMods, ignoreBackgroundError),
     [selectedMod]
   );
 
@@ -202,13 +239,6 @@ const Projects: React.FC = () => {
   );
 
   useEffect(() => {
-    // Check if we have an activeTab in location state (from chart navigation)
-    if (location.state?.activeTab) {
-      setActiveTab(location.state.activeTab);
-      // Clear the state after using it to prevent it from persisting on refresh
-      window.history.replaceState({}, document.title);
-    }
-    
     // Load papers data first as it's hardcoded
     setLoading(false);
 
@@ -229,14 +259,14 @@ const Projects: React.FC = () => {
     };
 
     loadBackgroundData();
-  }, [location.state, fetchSteamMods]);
+  }, [fetchSteamMods]);
 
   useEffect(() => {
     fetchCloudflareData();
   }, [fetchCloudflareData]);
 
   const fetchProjects = () =>
-    fetchProjectsApi(getCache, setCache, setProjects, setError);
+    fetchProjectsApi(getCache, setCache, setProjects, ignoreBackgroundError);
 
   const fetchProjectStats = (projectId: number) => {
     setSelectedProjectId(projectId);
@@ -253,7 +283,7 @@ const Projects: React.FC = () => {
   };
 
   const fetchAiModels = () =>
-    fetchAiModelsApi(getCache, setCache, setAiModels, setError);
+    fetchAiModelsApi(getCache, setCache, setAiModels, ignoreBackgroundError);
 
   const fetchAiModelStats = (modelId: string) =>
     fetchAiModelStatsApi(
@@ -281,6 +311,10 @@ const Projects: React.FC = () => {
   const sortedAiModels = React.useMemo(() => sortAiModels(aiModels), [aiModels]);
   const sortedSteamMods = React.useMemo(() => sortSteamMods(steamMods), [steamMods]);
   const sortedCloudflareDomains = React.useMemo(() => sortCloudflareDomains(cloudflareDomains), [cloudflareDomains]);
+
+  if (!route) {
+    return <NotFound />;
+  }
 
   if (loading) {
     return (
@@ -313,8 +347,10 @@ const Projects: React.FC = () => {
         <h2 className="text-3xl font-bold text-center mb-8 dark:text-white">Projects</h2>
         
         <div className="flex flex-wrap gap-2 mb-8 justify-center">
-          <button
-            onClick={() => setActiveTab('papers')}
+          <Link
+            to={getPathByTab('papers')}
+            preventScrollReset
+            aria-current={activeTab === 'papers' ? 'page' : undefined}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'papers'
                 ? (theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-700 text-white')
@@ -322,9 +358,11 @@ const Projects: React.FC = () => {
             }`}
           >
             Papers
-          </button>
-          <button
-            onClick={() => setActiveTab('minecraft')}
+          </Link>
+          <Link
+            to={getPathByTab('minecraft')}
+            preventScrollReset
+            aria-current={activeTab === 'minecraft' ? 'page' : undefined}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'minecraft'
                 ? (theme === 'dark' ? 'bg-blue-500 text-white' : 'bg-blue-700 text-white')
@@ -332,9 +370,11 @@ const Projects: React.FC = () => {
             }`}
           >
             Minecraft Plugins
-          </button>
-          <button
-            onClick={() => setActiveTab('discord')}
+          </Link>
+          <Link
+            to={getPathByTab('discord')}
+            preventScrollReset
+            aria-current={activeTab === 'discord' ? 'page' : undefined}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'discord'
                 ? (theme === 'dark' ? 'bg-blue-500 text-white' : 'bg-blue-700 text-white')
@@ -342,9 +382,11 @@ const Projects: React.FC = () => {
             }`}
           >
             Discord Bots
-          </button>
-          <button
-            onClick={() => setActiveTab('ai')}
+          </Link>
+          <Link
+            to={getPathByTab('ai')}
+            preventScrollReset
+            aria-current={activeTab === 'ai' ? 'page' : undefined}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'ai'
                 ? (theme === 'dark' ? 'bg-blue-500 text-white' : 'bg-blue-700 text-white')
@@ -352,9 +394,11 @@ const Projects: React.FC = () => {
             }`}
           >
             AI Models
-          </button>
-          <button
-            onClick={() => setActiveTab('websites')}
+          </Link>
+          <Link
+            to={getPathByTab('websites')}
+            preventScrollReset
+            aria-current={activeTab === 'websites' ? 'page' : undefined}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'websites'
                 ? (theme === 'dark' ? 'bg-blue-500 text-white' : 'bg-blue-700 text-white')
@@ -362,9 +406,11 @@ const Projects: React.FC = () => {
             }`}
           >
             Websites
-          </button>
-          <button
-            onClick={() => setActiveTab('mods')}
+          </Link>
+          <Link
+            to={getPathByTab('mods')}
+            preventScrollReset
+            aria-current={activeTab === 'mods' ? 'page' : undefined}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'mods'
                 ? (theme === 'dark' ? 'bg-blue-500 text-white' : 'bg-blue-700 text-white')
@@ -372,7 +418,7 @@ const Projects: React.FC = () => {
             }`}
           >
             Mods
-          </button>
+          </Link>
         </div>
 
         {/* Content Section */}

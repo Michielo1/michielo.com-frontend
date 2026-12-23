@@ -29,7 +29,7 @@ const PluginsSection: React.FC<PluginsSectionProps> = ({
   theme,
   formatNumber,
 }) => (
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+  <div data-prerender-ready={sortedProjects.length > 0 || undefined} className="grid grid-cols-1 md:grid-cols-3 gap-8">
     {/* Projects List */}
     <div className="col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow p-6 transition-colors">
       <h2 className="text-2xl font-semibold mb-4 dark:text-white">Plugins</h2>
